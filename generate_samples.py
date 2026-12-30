@@ -16,12 +16,8 @@ def make_plate(defective: bool, seed: int = 17) -> np.ndarray:
     x = np.linspace(0, 1, width, dtype=np.float32)
     gradient = 115 + 70 * (1 - np.abs(x - 0.5) * 1.7)
     image = np.tile(gradient, (height, 1))
-    image += rng.normal(0, 5, (height, width))
-    image = np.clip(image, 0, 255).astype(np.uint8)
-    for y in range(0, height, 5):
-        shade = int(rng.integers(-9, 10))
-        cv2.line(image, (0, y), (width, y), int(np.clip(150 + shade, 0, 255)), 1)
-    image = cv2.GaussianBlur(image, (3, 3), 0.5)
+    image += rng.normal(0, 3, (height, width))
+    image = cv2.GaussianBlur(np.clip(image, 0, 255).astype(np.uint8), (5, 5), 1.0)
     if defective:
         cv2.polylines(image, [np.array([[85, 95], [150, 117], [212, 108], [275, 145], [338, 133]], np.int32)], False, 38, 3)
         cv2.polylines(image, [np.array([[430, 250], [402, 280], [418, 315], [380, 353], [365, 382]], np.int32)], False, 30, 2)
