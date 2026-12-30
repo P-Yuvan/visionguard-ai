@@ -160,9 +160,7 @@ def main() -> None:
         st.divider()
         st.caption("Prototype decision support only. Follow site safety procedures.")
 
-    st.markdown('<div class="vg-kicker">INDUSTRIAL QUALITY + RELIABILITY</div>', unsafe_allow_html=True)
-    st.title("VisionGuard AI")
-    st.markdown("One connected workflow from **part inspection** to **machine health** to an **operator action plan**.")
+    dashboard_header = st.container()
 
     st.header("01 · Real-Time Visual Defect Detection")
     source = st.radio("Inspection image source", ["Built-in sample", "Upload image"], horizontal=True)
