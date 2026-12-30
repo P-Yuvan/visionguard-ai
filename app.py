@@ -1,4 +1,6 @@
 """VisionGuard AI: local visual inspection and predictive maintenance demo."""
+from __future__ import annotations
+
 from pathlib import Path
 
 import cv2
@@ -64,12 +66,20 @@ def assess_machine(temp: float, vibration: float, current: float, previous: pd.S
     alerts = []
     if temp > 85:
         alerts.append("spindle temperature exceeds 85°C")
+    elif temp > 75:
+        alerts.append("spindle temperature is elevated above 75°C")
     if vibration > 4.5:
         alerts.append("vibration exceeds 4.5 mm/s")
+    elif vibration > 3.0:
+        alerts.append("vibration is elevated above 3.0 mm/s")
     if current > 21:
         alerts.append("motor current exceeds 21 A")
+    elif current > 16:
+        alerts.append("motor current is elevated above 16 A")
     if deltas["temperature"] > 12 or deltas["vibration"] > 2:
         alerts.append("rapid temperature/vibration rise versus the previous reading")
+    elif deltas["temperature"] > 5 or deltas["vibration"] > 0.8 or deltas["current"] > 4:
+        alerts.append("sensor readings are rising versus the previous reading")
     return score, risk, alerts
 
 
@@ -169,16 +179,18 @@ def main() -> None:
             except (OSError, ValueError) as exc:
                 st.error(f"Could not read the uploaded image: {exc}")
     defect_count, area_percent = 0, 0.0
+    inspection_status = "AWAITING IMAGE"
     if image is not None:
         annotated, defect_count, area_percent = inspect_surface(image)
         original_col, processed_col = st.columns(2)
         with original_col:
-            st.image(image, caption="Original inspection image", use_container_width=True)
+            st.image(image, caption="Original inspection image", width="stretch")
         with processed_col:
-            st.image(annotated, caption="Detected indications · red boxes", use_container_width=True)
+            st.image(annotated, caption="Detected indications · red boxes", width="stretch")
         metric_cols = st.columns(3)
         metric_cols[0].metric("Defect indications", defect_count)
         metric_cols[1].metric("Boxed area", f"{area_percent:.3f}%")
+        inspection_status = "FAIL" if defect_count else "PASS"
         status = "FAIL - MICRO-DEFECT DETECTED" if defect_count else "PASS - NO DEFECTS"
         badge = "vg-fail" if defect_count else "vg-pass"
         st.markdown(f'<span class="{badge}">{status}</span>', unsafe_allow_html=True)
@@ -197,6 +209,17 @@ def main() -> None:
     vibration = slider_cols[1].slider("Vibration mm/s", 0.0, 10.0, float(latest.vibration_mm_s), 0.1)
     current = slider_cols[2].slider("Motor Current A", 0.0, 30.0, float(latest.motor_current_amp), 0.1)
     score, risk, alerts = assess_machine(temp, vibration, current, previous)
+    active_alerts = len(alerts) + int(defect_count > 0)
+    with dashboard_header:
+        st.markdown('<div class="vg-kicker">INDUSTRIAL QUALITY + RELIABILITY</div>', unsafe_allow_html=True)
+        st.title("VisionGuard AI — Team HX-551 (Hexagon Hexart.in Cohort)")
+        st.markdown("Automated Industrial Quality Control & Predictive Maintenance System")
+        kpis = st.columns(3)
+        kpis[0].metric("Inspection Status", inspection_status)
+        kpis[1].metric("Machine Health Score", f"{score}%")
+        kpis[2].metric("Active Alerts", active_alerts)
+        st.divider()
+
     chart_data = telemetry.set_index("timestamp")[["spindle_temp_c", "vibration_mm_s", "motor_current_amp"]].tail(50).copy()
     chart_data.loc[pd.Timestamp.now()] = [temp, vibration, current]
     st.line_chart(chart_data, height=280)

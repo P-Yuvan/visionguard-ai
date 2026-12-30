@@ -26,12 +26,13 @@ Sensor CSV + live slider overrides ──> threshold and trend rules ──> hea
 
 - **Visual inspection:** choose Clean Metal Plate or Defective Metal Plate, or upload JPG/PNG. OpenCV uses grayscale conversion, Gaussian blur, Canny edges, adaptive thresholding, and contour boxes. See the annotated image, defect count, boxed area percentage, and PASS/FAIL status.
 - **Predictive maintenance:** inspect the telemetry trend with `st.line_chart`; override spindle temperature, vibration, and motor current with sliders. A 0–100 machine health score and LOW/MODERATE/CRITICAL risk use limits and recent changes.
+- **Executive summary:** the dashboard header surfaces inspection status, machine health, and active alert counts for a presentation-ready overview.
 - **Operator action plan:** visual and sensor evidence is combined automatically. Defects and critical alerts trigger a plan; the button can generate one on demand. Optional Gemini (`gemini-2.5-flash`) and OpenAI (`gpt-4o-mini`) integrations use a password-masked sidebar key. Without a key, or when an SDK API request fails, a context-aware local checklist is used.
 - **Local-first demo:** no cloud service or API key is required for the core workflow.
 
 ## Tech Stack
 
-- Python 3.10+
+- Python 3.9+
 - Streamlit for the interactive dashboard
 - OpenCV (headless), NumPy, Pillow for image processing and synthetic images
 - Pandas for sensor time series
@@ -58,6 +59,14 @@ On first launch the app generates any missing files under `assets/` and `data/`.
 ```bash
 python generate_samples.py
 ```
+
+Generate the 1920 × 1080 architecture slide for the Phase 2 presentation with:
+
+```bash
+python generate_architecture_diagram.py
+```
+
+The diagram is saved as `assets/slide3_architecture.png` with a 16:9 aspect ratio.
 
 Optional: enter a Gemini or OpenAI API key in the sidebar for a hosted diagnostic response. Keep keys private; do not commit them. The local rule-based action plan remains available without credentials.
 
